@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Noche Mágica — El Cascanueces</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, Playfair Display y Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para la celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js para melodía mágica opcional (caja de música) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --night-blue: #060b19;
+            --deep-navy: #0c1631;
+            --velvet-red: #6b0f1a;
+            --velvet-bright: #9e1928;
+            --gold-light: #f5e0a3;
+            --gold-main: #d4af37;
+            --gold-dark: #997a15;
+        }
+
+        body {
+            background-color: var(--night-blue);
+            color: #f8fafc;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Efecto de brillo dorado en textos */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f5e0a3 0%, #d4af37 50%, #b8860b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Borde y sombra dorada elegante */
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(212, 175, 55, 0.06);
+        }
+
+        /* Textura de terciopelo rojo para el sobre */
+        .velvet-bg {
+            background: radial-gradient(circle at 30% 20%, #8f1422 0%, #5c0a14 65%, #3a040b 100%);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 35px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Sello de lacre dorado */
+        .wax-seal {
+            background: radial-gradient(circle at 35% 35%, #f7e4a6 0%, #d4af37 45%, #8c6a08 90%, #5e4502 100%);
+            box-shadow: 
+                0 6px 15px rgba(0, 0, 0, 0.6),
+                inset 0 2px 4px rgba(255, 255, 255, 0.6),
+                inset 0 -3px 6px rgba(60, 40, 0, 0.8);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .wax-seal:hover, .wax-seal:active {
+            transform: scale(1.07);
+            box-shadow: 
+                0 8px 25px rgba(212, 175, 55, 0.5),
+                inset 0 2px 6px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Animación de pulso suave para invitar a tocar */
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+            50% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+        }
+
+        .pulse-ring {
+            animation: pulseGold 2.5s infinite;
+        }
+
+        /* Transición de apertura del sobre */
+        .envelope-exit {
+            opacity: 0;
+            transform: scale(1.08) translateY(-20px);
+            pointer-events: none;
+            transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Entrada elegante del contenido principal */
+        .card-reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Destello sutil en botones principales */
+        .btn-gold {
+            background: linear-gradient(135deg, #e6c667 0%, #c59b27 100%);
+            color: #090e1c;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.45);
+        }
+
+        /* Canvas de nieve fijo al fondo */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Fondo radial ambiental -->
+    <div class="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_#132247_0%,_#060b19_75%)] -z-10"></div>
+
+    <!-- Canvas de partículas de nieve -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Botón flotante discreto para música de caja musical (se activa tras abrir el sobre) -->
+    <button id="musicToggle" onclick="toggleMusic()" aria-label="Alternar música" class="hidden fixed top-4 right-4 z-50 bg-slate-900/80 backdrop-blur-md border border-amber-400/40 text-amber-300 p-2.5 rounded-full shadow-lg hover:bg-slate-800 transition">
+        <svg id="musicIconOn" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+        </svg>
+        <svg id="musicIconOff" class="w-5 h-5 hidden opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clip-rule="evenodd"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+        </svg>
+    </button>
+
+    <!-- =====================================================================
+         1. PANTALLA INICIAL: SOBRE SELLADO CON LACRE DORADO
+    ====================================================================== -->
+    <section id="envelopeScreen" class="relative z-20 w-full max-w-md px-5 py-8 flex flex-col items-center justify-center min-h-screen">
+        <p class="font-playfair italic text-amber-200/80 text-sm tracking-widest uppercase mb-6 text-center">
+            Para ti, con todo mi cariño
+        </p>
+
+        <!-- Contenedor del Sobre -->
+        <div class="w-full aspect-[4/3] max-w-[360px] velvet-bg rounded-2xl relative overflow-hidden border border-amber-400/40 flex flex-col items-center justify-center p-6">
+            <!-- Líneas decorativas que simulan las solapas del sobre -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 300" preserveAspectRatio="none">
+                <!-- Solapa inferior y laterales -->
+                <path d="M0,300 L200,155 L400,300" fill="rgba(0,0,0,0.22)" stroke="rgba(212,175,55,0.28)" stroke-width="1.5"/>
+                <path d="M0,0 L165,150 L0,300" fill="rgba(255,255,255,0.02)" stroke="rgba(212,175,55,0.2)" stroke-width="1"/>
+                <path d="M400,0 L235,150 L400,300" fill="rgba(255,255,255,0.02)" stroke="rgba(212,175,55,0.2)" stroke-width="1"/>
+                <!-- Solapa superior triangular -->
+                <path d="M0,0 L200,175 L400,0 Z" fill="rgba(35, 3, 7, 0.55)" stroke="rgba(212,175,55,0.45)" stroke-width="1.8"/>
+            </svg>
+
+            <!-- Marcos esquineros dorados -->
+            <div class="absolute top-3 left-3 w-6 h-6 border-t border-l border-amber-300/50 rounded-tl-sm"></div>
+            <div class="absolute top-3 right-3 w-6 h-6 border-t border-r border-amber-300/50 rounded-tr-sm"></div>
+            <div class="absolute bottom-3 left-3 w-6 h-6 border-b border-l border-amber-300/50 rounded-bl-sm"></div>
+            <div class="absolute bottom-3 right-3 w-6 h-6 border-b border-r border-amber-300/50 rounded-br-sm"></div>
+
+            <!-- Texto superior dentro del sobre -->
+            <div class="relative z-10 -mt-12 mb-5 text-center">
+                <span class="font-cinzel text-xs tracking-[0.25em] text-amber-200/90 uppercase block">Invitación Especial</span>
+            </div>
+
+            <!-- Botón Sello de Lacre Interactivo -->
+            <button id="openSealBtn" onclick="openInvitation()" class="relative z-10 w-28 h-28 rounded-full wax-seal pulse-ring flex flex-col items-center justify-center cursor-pointer focus:outline-none group">
+                <div class="w-24 h-24 rounded-full border border-amber-900/40 flex flex-col items-center justify-center p-1 text-center">
+                    <!-- Icono sutil de corona / estrella -->
+                    <svg class="w-5 h-5 text-amber-950 mb-0.5 opacity-85" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+                    </svg>
+                    <span class="font-cinzel font-bold text-[11px] leading-tight text-amber-950 uppercase tracking-wider">
+                        Abrir<br>Invitación
+                    </span>
+                </div>
+            </button>
+
+            <p class="relative z-10 mt-6 text-[11px] text-amber-100/75 font-light tracking-wider">
+                Toca el sello dorado para descubrirla
+            </p>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. CONTENIDO PRINCIPAL DE LA INVITACIÓN (OCULTO HASTA ABRIR EL SOBRE)
+    ====================================================================== -->
+    <main id="invitationContent" class="hidden relative z-20 w-full max-w-lg px-4 py-10 sm:py-14 flex flex-col items-center">
+        
+        <!-- Tarjeta Principal -->
+        <article id="mainCard" class="card-reveal w-full bg-[#0a1226]/90 backdrop-blur-md rounded-3xl gold-border p-6 sm:p-9 relative overflow-hidden">
+            
+            <!-- Resplandor superior decorativo -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-48 bg-amber-400/10 blur-3xl rounded-full pointer-events-none"></div>
+
+            <!-- Adorno superior SVG (Arabesco y estrella navideña) -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="flex items-center gap-3 text-amber-300/80 mb-3">
+                    <span class="h-[1px] w-10 bg-gradient-to-r from-transparent to-amber-400/70"></span>
+                    <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 1L14.2 8.8L22 11L14.2 13.2L12 21L9.8 13.2L2 11L9.8 8.8L12 1Z"/>
+                    </svg>
+                    <span class="h-[1px] w-10 bg-gradient-to-l from-transparent to-amber-400/70"></span>
+                </div>
+
+                <p class="font-playfair italic text-amber-200 text-lg sm:text-xl tracking-wide mb-2">
+                    Una noche mágica juntos
+                </p>
+
+                <h1 class="font-cinzel text-3xl sm:text-4xl font-bold gold-gradient-text tracking-wide leading-tight mt-1">
+                    El Cascanueces
+                </h1>
+                <p class="font-cinzel text-xs sm:text-sm tracking-[0.22em] text-amber-100/90 uppercase mt-2">
+                    Russian Classical Ballet
+                </p>
+            </div>
+
+            <!-- Ilustración minimalista de Bailarina / Cascanueces en SVG Dorado -->
+            <div class="my-6 flex justify-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-b from-[#6b0f1a]/60 to-[#060b19]/80 border border-amber-400/35 flex items-center justify-center shadow-inner relative">
+                    <svg class="w-14 h-14 text-amber-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <!-- Silueta estilizada de bailarina en arabesque y destellos -->
+                        <circle cx="32" cy="14" r="4" fill="rgba(212,175,55,0.25)"/>
+                        <path d="M32 18 C32 24, 30 28, 28 32" stroke-linecap="round"/>
+                        <path d="M22 22 C26 20, 36 20, 44 17" stroke-linecap="round"/>
+                        <!-- Tutú clásico -->
+                        <path d="M17 33 Q32 29 47 33 Q32 38 17 33 Z" fill="rgba(212,175,55,0.2)"/>
+                        <!-- Piernas en pose de ballet -->
+                        <path d="M29 35 L26 53 L23 55" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M33 34 L48 31 L51 30" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Destellos -->
+                        <circle cx="15" cy="18" r="1" fill="#f5e0a3"/>
+                        <circle cx="50" cy="21" r="1.2" fill="#f5e0a3"/>
+                        <circle cx="44" cy="45" r="1" fill="#f5e0a3"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Dedicatoria romántica -->
+            <p class="font-playfair text-center text-slate-200/95 text-base sm:text-[17px] leading-relaxed mb-8 px-1">
+                Quiero invitarte a vivir la magia de la Navidad con uno de los ballets más hermosos del mundo. Será una velada inolvidable compartiendo música, arte y un momento especial solo para nosotros.
+            </p>
+
+            <!-- =============================================================
+                 TARJETAS DE DETALLES DEL EVENTO
+            ============================================================== -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-7">
+                <!-- Fecha -->
+                <div class="bg-slate-900/75 border border-amber-400/25 rounded-2xl p-4 flex items-start gap-3.5">
+                    <div class="p-2.5 rounded-xl bg-[#6b0f1a]/50 border border-amber-400/30 text-amber-300 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-amber-300/80 font-medium block">Fecha</span>
+                        <p class="font-playfair font-semibold text-white text-base mt-0.5">Viernes, 18 de diciembre</p>
+                        <p class="text-xs text-slate-400">2026</p>
+                    </div>
+                </div>
+
+                <!-- Hora -->
+                <div class="bg-slate-900/75 border border-amber-400/25 rounded-2xl p-4 flex items-start gap-3.5">
+                    <div class="p-2.5 rounded-xl bg-[#6b0f1a]/50 border border-amber-400/30 text-amber-300 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-amber-300/80 font-medium block">Hora</span>
+                        <p class="font-playfair font-semibold text-white text-base mt-0.5">8:00 p. m.</p>
+                        <p class="text-xs text-slate-400">Función de gala</p>
+                    </div>
+                </div>
+
+                <!-- Lugar -->
+                <div class="sm:col-span-2 bg-slate-900/75 border border-amber-400/25 rounded-2xl p-4 flex items-start gap-3.5">
+                    <div class="p-2.5 rounded-xl bg-[#6b0f1a]/50 border border-amber-400/30 text-amber-300 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-[11px] uppercase tracking-widest text-amber-300/80 font-medium block">Lugar</span>
+                        <p class="font-playfair font-semibold text-white text-base mt-0.5">La Cúpula de las Artes</p>
+                        <p class="text-xs text-slate-300 mt-0.5">Av. Manuel Olguín 200, Santiago de Surco, Lima</p>
+                    </div>
+                </div>
+
+                <!-- Código de Vestimenta -->
+                <div class="sm:col-span-2 bg-gradient-to-r from-[#6b0f1a]/35 via-slate-900/80 to-[#6b0f1a]/35 border border-amber-400/30 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-amber-300/85 font-medium block">Código de Vestimenta</span>
+                        <p class="font-playfair font-semibold text-amber-100 text-base mt-0.5">Elegante / Noche de gala</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Directo a Google Maps -->
+            <div class="mb-8">
+                <a href="https://www.google.com/maps/search/?api=1&query=La+Cupula+de+las+Artes+Av.+Manuel+Olguin+200+Santiago+de+Surco+Lima" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="w-full py-3.5 px-5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/45 text-amber-200 font-medium text-sm flex items-center justify-center gap-2.5 transition shadow-md group">
+                    <svg class="w-5 h-5 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                    </svg>
+                    <span>Ver ubicación en Google Maps</span>
+                </a>
+            </div>
+
+            <!-- =============================================================
+                 CUENTA REGRESIVA EN TIEMPO REAL (UTC-5 LIMA, PERÚ)
+            ============================================================== -->
+            <div class="bg-[#060b19]/80 border border-amber-400/20 rounded-2xl p-5 mb-8 text-center">
+                <p class="font-cinzel text-xs tracking-[0.2em] text-amber-300/90 uppercase mb-3.5">
+                    Falta muy poco para nuestra cita
+                </p>
+                <div id="countdownGrid" class="grid grid-cols-4 gap-2 sm:gap-3">
+                    <div class="bg-slate-900/90 border border-amber-400/20 rounded-xl py-2.5 px-1">
+                        <span id="days" class="font-cinzel text-xl sm:text-2xl font-bold text-amber-200 block">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Días</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-amber-400/20 rounded-xl py-2.5 px-1">
+                        <span id="hours" class="font-cinzel text-xl sm:text-2xl font-bold text-amber-200 block">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Horas</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-amber-400/20 rounded-xl py-2.5 px-1">
+                        <span id="minutes" class="font-cinzel text-xl sm:text-2xl font-bold text-amber-200 block">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Min</span>
+                    </div>
+                    <div class="bg-slate-900/90 border border-amber-400/20 rounded-xl py-2.5 px-1">
+                        <span id="seconds" class="font-cinzel text-xl sm:text-2xl font-bold text-amber-200 block">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Seg</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divisor ornamental -->
+            <div class="flex items-center justify-center gap-3 my-6">
+                <span class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-amber-400/40"></span>
+                <span class="text-amber-300 text-xs">✦</span>
+                <span class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-amber-400/40"></span>
+            </div>
+
+            <!-- =============================================================
+                 SECCIÓN INTERACTIVA DE CONFIRMACIÓN (RSVP)
+            ============================================================== -->
+            <div id="rsvpSection" class="text-center pt-2">
+                <h2 class="font-playfair italic text-2xl sm:text-3xl text-amber-100 mb-2">
+                    ¿Aceptas esta cita?
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300/85 mb-6">
+                    Prometo que será una noche llena de magia y sonrisas
+                </p>
+
+                <!-- Contenedor de botones de respuesta -->
+                <div id="rsvpButtons" class="flex flex-col sm:flex-row items-center justify-center gap-3.5 relative min-h-[115px] sm:min-h-[65px]">
+                    <button id="yesBtn" onclick="acceptInvitation()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl btn-gold font-semibold text-base shadow-lg cursor-pointer z-10">
+                        ¡Sí, acepto! ✨
+                    </button>
+
+                    <button id="noBtn" onclick="dodgeButton()" onmouseover="dodgeButton()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800/85 border border-slate-600/60 text-slate-300 text-sm font-medium transition-all duration-300 cursor-pointer">
+                        Déjame pensarlo...
+                    </button>
+                </div>
+
+                <!-- Mensaje tierno dinámico si intenta presionar "Déjame pensarlo..." -->
+                <p id="teaseMessage" class="text-xs font-playfair italic text-amber-300 mt-3 min-h-[20px] transition-opacity duration-300"></p>
+            </div>
+
+            <!-- =============================================================
+                 ESTADO DE CONFIRMACIÓN ACEPTADA (OCULTO INICIALMENTE)
+            ============================================================== -->
+            <div id="acceptedBox" class="hidden text-center bg-gradient-to-b from-[#6b0f1a]/45 to-slate-900/90 border border-amber-400/50 rounded-2xl p-6 mt-2 animate-fadeIn">
+                <div class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center mx-auto mb-3 text-amber-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <h3 class="font-playfair text-2xl font-semibold text-amber-200 mb-2">
+                    ¡Sabía que dirías que sí!
+                </h3>
+                <p class="text-sm text-slate-200 leading-relaxed mb-5">
+                    Ya tenemos una cita el <strong class="text-amber-200">viernes 18 de diciembre a las 8:00 p. m.</strong> en La Cúpula de las Artes. Prepárate para una noche inolvidable. ❤️
+                </p>
+
+                <!-- Botón para enviar confirmación directa por WhatsApp -->
+                <a id="whatsappShareBtn" 
+                   href="https://wa.me/?text=%C2%A1S%C3%AD%2C%20acepto!%20%E2%9C%A8%E2%9D%A4%EF%B8%8F%20Me%20encanta%20la%20idea%20de%20ir%20contigo%20a%20ver%20El%20Cascanueces%20este%20viernes%2018%20de%20diciembre%20a%20las%208%3A00%20p.%20m.%20en%20La%20C%C3%BApula%20de%20las%20Artes." 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-semibold text-sm shadow-lg transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    <span>Confirmar por WhatsApp</span>
+                </a>
+            </div>
+
+        </article>
+
+        <footer class="mt-6 text-center text-[11px] text-amber-200/50 tracking-widest uppercase">
+            18 • 12 • 2026 — Lima, Perú
+        </footer>
+    </main>
+
+    <script>
+        /* =====================================================================
+           1. SISTEMA DE PARTÍCULAS DE NIEVE EN CANVAS
+        ===================================================================== */
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Snowflake {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : -10;
+                this.radius = Math.random() * 2.4 + 0.6;
+                this.speedY = Math.random() * 0.75 + 0.25;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.55 + 0.2;
+                // Algunos copos tienen un sutil destello dorado
+                this.isGold = Math.random() > 0.78;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y * 0.01) * 0.2;
+                if (this.y > canvas.height + 10) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.isGold 
+                    ? `rgba(245, 224, 163, ${this.opacity})` 
+                    : `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initSnow() {
+            const count = window.innerWidth < 600 ? 55 : 95;
+            snowflakes = Array.from({ length: count }, () => new Snowflake());
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            snowflakes.forEach(flake => {
+                flake.update();
+                flake.draw();
+            });
+            requestAnimationFrame(animateSnow);
+        }
+
+        initSnow();
+        animateSnow();
+
+        /* =====================================================================
+           2. MELODÍA SUAVE DE CAJA MUSICAL (DANZA DEL HADA DE AZÚCAR - TONE.JS)
+        ===================================================================== */
+        let isMusicPlaying = false;
+        let musicLoop = null;
+        let synth = null;
+
+        async function startMusicBox() {
+            try {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.4, sustain: 0.1, release: 1.2 }
+                }).toDestination();
+                synth.volume.value = -14;
+
+                // Fragmento icónico de la Danza del Hada de Azúcar (El Cascanueces)
+                const notes = [
+                    { time: "0:0:0", note: "G5", dur: "8n" },
+                    { time: "0:0:2", note: "E5", dur: "8n" },
+                    { time: "0:1:0", note: "G5", dur: "4n" },
+                    { time: "0:2:0", note: "F#5", dur: "4n" },
+                    { time: "0:3:0", note: "D#5", dur: "4n" },
+                    { time: "1:0:0", note: "E5", dur: "4n" },
+                    { time: "1:1:0", note: "D5", dur: "8n" },
+                    { time: "1:1:2", note: "D5", dur: "8n" },
+                    { time: "1:2:0", note: "D5", dur: "4n" },
+                    { time: "1:3:0", note: "C#5", dur: "8n" },
+                    { time: "1:3:2", note: "C#5", dur: "8n" },
+                    { time: "2:0:0", note: "C#5", dur: "4n" },
+                    { time: "2:1:0", note: "C5", dur: "8n" },
+                    { time: "2:1:2", note: "C5", dur: "8n" },
+                    { time: "2:2:0", note: "C5", dur: "4n" },
+                    { time: "2:3:0", note: "B4", dur: "8n" },
+                    { time: "2:3:2", note: "E5", dur: "8n" },
+                    { time: "3:0:0", note: "C5", dur: "8n" },
+                    { time: "3:0:2", note: "E5", dur: "8n" },
+                    { time: "3:1:0", note: "B4", dur: "2n" }
+                ];
+
+                musicLoop = new Tone.Part((time, value) => {
+                    synth.triggerAttackRelease(value.note, value.dur, time);
+                }, notes);
+
+                musicLoop.loop = true;
+                musicLoop.loopEnd = "4m";
+                Tone.Transport.bpm.value = 96;
+                musicLoop.start(0);
+                Tone.Transport.start();
+                isMusicPlaying = true;
+            } catch (e) {
+                console.log("Audio iniciado en modo silencioso:", e);
+            }
+        }
+
+        function toggleMusic() {
+            const iconOn = document.getElementById('musicIconOn');
+            const iconOff = document.getElementById('musicIconOff');
+            if (isMusicPlaying) {
+                Tone.Transport.pause();
+                isMusicPlaying = false;
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+            } else {
+                Tone.Transport.start();
+                isMusicPlaying = true;
+                iconOff.classList.add('hidden');
+                iconOn.classList.remove('hidden');
+            }
+        }
+
+        /* =====================================================================
+           3. APERTURA DEL SOBRE CON LACRE
+        ===================================================================== */
+        function openInvitation() {
+            const envelope = document.getElementById('envelopeScreen');
+            const content = document.getElementById('invitationContent');
+            const mainCard = document.getElementById('mainCard');
+            const musicBtn = document.getElementById('musicToggle');
+
+            // Inicia melodía suave al interactuar con el sello
+            startMusicBox();
+
+            // Destello sutil dorado al romper el sello
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 35,
+                    spread: 60,
+                    origin: { y: 0.5 },
+                    colors: ['#f5e0a3', '#d4af37', '#ffffff']
+                });
+            }
+
+            envelope.classList.add('envelope-exit');
+
+            setTimeout(() => {
+                envelope.classList.add('hidden');
+                content.classList.remove('hidden');
+                musicBtn.classList.remove('hidden');
+                
+                // Pequeño retardo para activar la transición suave de entrada
+                requestAnimationFrame(() => {
+                    mainCard.classList.add('visible');
+                });
+            }, 650);
+        }
+
+        /* =====================================================================
+           4. CUENTA REGRESIVA HACIA EL 18 DE DICIEMBRE DE 2026 A LAS 20:00 (UTC-5)
+        ===================================================================== */
+        const targetDate = new Date("2026-12-18T20:00:00-05:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('countdownGrid').innerHTML = `
+                    <div class="col-span-4 py-2 font-playfair italic text-amber-200 text-lg">
+                        ¡Hoy es nuestra noche mágica! ✨
+                    </div>
+                `;
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* =====================================================================
+           5. INTERACCIÓN JUGUETONA Y CONFIRMACIÓN ROMÁNTICA
+        ===================================================================== */
+        const cutePhrases = [
+            "¿Segura? ¡Habrá ballet, magia y mucho amor! ✨",
+            "¡Ups! Ese botón está un poquito tímido hoy 🙈",
+            "Creo que quisiste tocar el botón dorado de al lado 😉",
+            "El Cascanueces dice que tenemos que ir juntos 🎄",
+            "¡Ya casi te convenzo! Solo di que sí ❤️",
+            "Ese botón no funciona hoy, prueba con '¡Sí, acepto!' 🥰"
+        ];
+        let dodgeCount = 0;
+
+        function dodgeButton() {
+            const noBtn = document.getElementById('noBtn');
+            const teaseMsg = document.getElementById('teaseMessage');
+            const yesBtn = document.getElementById('yesBtn');
+
+            // Cambia el texto tierno
+            teaseMsg.textContent = cutePhrases[dodgeCount % cutePhrases.length];
+            dodgeCount++;
+
+            // Movimiento sutil dentro del contenedor para no salirse de pantalla en móvil
+            const offsetX = (Math.random() - 0.5) * 90;
+            const offsetY = (Math.random() - 0.5) * 35;
+            noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(0.95)`;
+
+            // Hace que el botón "¡Sí, acepto!" crezca ligeramente cada vez
+            const scaleYes = Math.min(1 + dodgeCount * 0.04, 1.18);
+            yesBtn.style.transform = `scale(${scaleYes})`;
+
+            if (dodgeCount >= 4) {
+                noBtn.textContent = "Bueno, ¡sí quiero! 💕";
+                noBtn.onclick = acceptInvitation;
+                noBtn.onmouseover = null;
+                noBtn.style.transform = "translate(0, 0)";
+            }
+        }
+
+        function acceptInvitation() {
+            const rsvpSection = document.getElementById('rsvpSection');
+            const acceptedBox = document.getElementById('acceptedBox');
+
+            rsvpSection.classList.add('hidden');
+            acceptedBox.classList.remove('hidden');
+
+            // Lluvia de confeti dorado, rojo terciopelo y blanco
+            if (typeof confetti === 'function') {
+                const duration = 2800;
+                const end = Date.now() + duration;
+                const colors = ['#d4af37', '#f5e0a3', '#9e1928', '#ffffff'];
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: colors
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: colors
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        }
+    </script>
+</body>
+</html>
